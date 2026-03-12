@@ -1,0 +1,27 @@
+import pytest
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
+
+
+def pytest_addoption(parser):
+    # Добавить возможность выбора языка через командную строку
+    parser.addoption(
+        "--language",
+        action="store",
+        default="en-US",
+        help="Choose language: ru-RU, en-US, etc."
+    )
+
+
+@pytest.fixture(scope="function")
+def browser(request):
+    # Получить язык из параметров командной строки
+    user_language = request.config.getoption("--language")
+    options = Options()
+    # Установить язык браузера через экспериментальные настройки
+    options.add_experimental_option('prefs', {'intl.accept_languages': user_language})
+    print("\nstart browser for test..")
+    browser = webdriver.Chrome(options=options)
+    yield browser
+    print("\nquit browser..")
+    browser.quit()
